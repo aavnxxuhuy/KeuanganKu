@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Home, Plus, ReceiptText, RefreshCw, Wallet } from "lucide-react";
 import type { FinanceApiResponse, TipeTransaksi } from "./types/finance";
 import { fetchFinanceData } from "./api/sheetsApi";

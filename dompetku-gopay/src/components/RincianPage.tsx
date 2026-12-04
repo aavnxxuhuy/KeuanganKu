@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, Search } from "lucide-react";
 import type {
   FinanceApiResponse,
