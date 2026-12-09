@@ -8,9 +8,6 @@ const SCRIPT_URL: string =
 const API_TOKEN: string =
   import.meta.env.VITE_API_TOKEN || "KEUANGAN_MENUJU_10M";
 
-console.log("DEBUG URL:", SCRIPT_URL);
-console.log("DEBUG TOKEN:", API_TOKEN);
-
 export async function fetchFinanceData(
   bulan: string = "Desember",
   tahun: string = "2026"
@@ -56,6 +53,30 @@ export async function submitTransaction(
   }
 
   return result;
+}
+
+export async function updateTargetAnggaran(
+  bulan: string,
+  tahun: string,
+  targetAnggaran: number
+): Promise<void> {
+  const query = new URLSearchParams({
+    action: "set_target_anggaran",
+    token: API_TOKEN,
+    bulan,
+    tahun,
+    target_anggaran: String(targetAnggaran),
+  });
+
+  const response = await fetch(`${SCRIPT_URL}?${query.toString()}`);
+  if (!response.ok) {
+    throw new Error("Gagal terhubung ke Google Apps Script");
+  }
+
+  const result = await response.json();
+  if (result.status !== "success") {
+    throw new Error(result.message || "Gagal memperbarui target anggaran");
+  }
 }
 
 export function formatRupiah(angka: number | string): string {

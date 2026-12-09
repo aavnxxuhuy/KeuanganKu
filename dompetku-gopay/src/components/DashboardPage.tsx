@@ -25,11 +25,13 @@ import {
   HeartPulse,
 } from "lucide-react";
 import type { FinanceApiResponse, TipeTransaksi } from "../types/finance";
-import { formatRupiah } from "../api/sheetsApi";
+import { formatRupiah, updateTargetAnggaran } from "../api/sheetsApi";
 
 interface DashboardPageProps {
   data: FinanceApiResponse | null;
   bulan: string;
+  tahun: string;
+  onRefresh: () => void;
   onNavigateInput: (tipe: TipeTransaksi) => void;
   onNavigateRincian: () => void;
 }
@@ -39,9 +41,6 @@ interface CategoryStyle {
   bg: string;
   text: string;
 }
-
-// Tambahkan ke import lucide-react:
-// Receipt, Shirt, ShoppingBag, GraduationCap, ShieldAlert, Gift, HeartPulse
 
 const CATEGORY_ICONS: Record<string, CategoryStyle> = {
   Makanan: { icon: Utensils, bg: "bg-[#1E497C]/50", text: "text-[#A1C7EB]" },
@@ -63,6 +62,8 @@ const CATEGORY_ICONS: Record<string, CategoryStyle> = {
 export default function DashboardPage({
   data,
   bulan,
+  tahun,
+  onRefresh,
   onNavigateInput,
   onNavigateRincian,
 }: DashboardPageProps) {
@@ -76,20 +77,37 @@ export default function DashboardPage({
   };
   const budgeting = data?.budgeting ?? [];
 
-  const totalPorsiPersen = budgeting.reduce(
-    (acc, item) => acc + (item.porsi_pemasukan_persen || 0) * 100,
-    0
+  const [editingTarget, setEditingTarget] = useState(false);
+  const [targetInput, setTargetInput] = useState(
+    String(summary.totalAnggaran || 6500000)
   );
+  const [savingTarget, setSavingTarget] = useState(false);
+
+  const handleSaveTarget = async (nominal: number) => {
+    if (bulan === "Semua Bulan" || tahun === "Semua Tahun") {
+      alert("Pilih bulan dan tahun spesifik terlebih dahulu.");
+      return;
+    }
+    setSavingTarget(true);
+    try {
+      await updateTargetAnggaran(bulan, tahun, nominal);
+      setEditingTarget(false);
+      onRefresh();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Gagal menyimpan target";
+      alert(msg);
+    } finally {
+      setSavingTarget(false);
+    }
+  };
 
   return (
     <div className="pb-28 md:pb-10">
-      {/* Hero Section: Menyatu full-bleed di mobile, kartu rounded elegan di desktop */}
       <section
         aria-labelledby="heading-ringkasan-saldo"
         className="bg-gradient-to-br from-[#1E497C] via-[#275A96] to-[#1A3F6B] px-4 pt-3 pb-7 md:mx-6 md:mt-6 md:rounded-3xl md:p-7 text-white shadow-lg shadow-[#0b1218]/40"
       >
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          {/* Kolom Kiri: Saldo Utama & Info Pemakaian */}
           <div className="flex items-start justify-between gap-3 flex-1">
             <div className="pt-1">
               <div className="flex items-center gap-2 text-[#A1C7EB] text-xs md:text-sm font-medium mb-1">
@@ -109,7 +127,9 @@ export default function DashboardPage({
                   onClick={() => setHideBalance(!hideBalance)}
                   aria-pressed={hideBalance}
                   aria-label={
-                    hideBalance ? "Tampilkan nominal saldo" : "Sembunyikan nominal saldo"
+                    hideBalance
+                      ? "Tampilkan nominal saldo"
+                      : "Sembunyikan nominal saldo"
                   }
                   className="p-2 rounded-full hover:bg-white/15 text-[#A1C7EB] transition"
                 >
@@ -148,7 +168,6 @@ export default function DashboardPage({
               </button>
             </div>
 
-            {/* Tombol Aksi Mobile (Bertumpuk vertikal di kanan seperti GoPay) */}
             <div className="flex flex-col gap-2 shrink-0 w-24 md:hidden">
               <button
                 type="button"
@@ -176,7 +195,6 @@ export default function DashboardPage({
             </div>
           </div>
 
-          {/* Tombol Aksi Desktop (Horizontal lega di kanan hero) */}
           <div className="hidden md:flex items-center gap-3 shrink-0">
             <button
               type="button"
@@ -198,22 +216,80 @@ export default function DashboardPage({
           </div>
         </div>
 
-        {/* Pill Bar Ringkasan Anggaran Horizontal */}
-        <div className="mt-5 flex items-center justify-between gap-2 bg-[#142F50]/85 border border-[#5785B8]/35 rounded-2xl md:rounded-xl px-4 py-2.5 text-xs md:text-sm">
-          <div className="flex items-center gap-2 text-[#A1C7EB]">
-            <PieChart className="w-4 h-4 text-[#A1C7EB]" aria-hidden="true" />
-            <span>Total Target Budget:</span>
-            <strong className="text-white">
-              {hideBalance ? "••••••" : formatRupiah(summary.totalAnggaran)}
-            </strong>
+        <div className="mt-5 bg-[#142F50]/85 border border-[#5785B8]/35 rounded-2xl px-4 py-3 text-xs md:text-sm space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-[#A1C7EB]">
+              <PieChart className="w-4 h-4 text-[#A1C7EB]" aria-hidden="true" />
+              <span>Target Anggaran ({bulan}):</span>
+              <strong className="text-white">
+                {hideBalance ? "••••••" : formatRupiah(summary.totalAnggaran)}
+              </strong>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setTargetInput(String(summary.totalAnggaran || 6500000));
+                setEditingTarget(!editingTarget);
+              }}
+              className="text-xs font-bold px-3 py-1 rounded-full bg-[#1E497C] hover:bg-[#5785B8] text-[#A1C7EB] hover:text-white transition"
+            >
+              {editingTarget ? "Batal" : "Atur Target"}
+            </button>
           </div>
-          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#1E497C] text-[#A1C7EB]">
-            Alokasi {totalPorsiPersen.toFixed(0)}%
-          </span>
+
+          {editingTarget && (
+            <div className="pt-2 border-t border-[#5785B8]/25 space-y-2.5">
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { label: "Hemat (6 Jt)", val: 6000000 },
+                  { label: "Normal (6,5 Jt)", val: 6500000 },
+                  { label: "Royal (7 Jt)", val: 7000000 },
+                ].map((preset) => (
+                  <button
+                    key={preset.val}
+                    type="button"
+                    disabled={savingTarget}
+                    onClick={() => handleSaveTarget(preset.val)}
+                    className="px-3 py-1.5 rounded-xl bg-[#223644] hover:bg-[#5785B8] text-xs font-bold text-white border border-[#5785B8]/30 transition"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSaveTarget(Number(targetInput));
+                }}
+                className="flex gap-2"
+              >
+                <label htmlFor="input-target-anggaran" className="sr-only">
+                  Nominal Target Anggaran Bulan {bulan}
+                </label>
+                <input
+                  id="input-target-anggaran"
+                  type="number"
+                  min={3600000}
+                  step={50000}
+                  value={targetInput}
+                  onChange={(e) => setTargetInput(e.target.value)}
+                  className="flex-1 px-3 py-1.5 rounded-xl bg-[#111B24] border border-[#5785B8]/40 text-white text-xs md:text-sm font-bold"
+                />
+                <button
+                  type="submit"
+                  disabled={savingTarget}
+                  className="px-4 py-1.5 rounded-xl bg-[#A1C7EB] text-[#111B24] font-bold text-xs md:text-sm hover:bg-white transition"
+                >
+                  {savingTarget ? "Menyimpan..." : "Simpan"}
+                </button>
+              </form>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Kontainer Daftar Pos Budgeting: Sheet membulat di mobile, Grid responsif 2-3 kolom di desktop */}
       <section
         aria-labelledby="heading-alokasi-budget"
         className="-mt-3 md:mt-6 bg-[#111B24] rounded-t-3xl md:rounded-none px-4 md:px-6 pt-5 md:pt-2 space-y-4"
@@ -230,7 +306,6 @@ export default function DashboardPage({
           </span>
         </div>
 
-        {/* Responsive Grid: 1 kolom di HP, 2 kolom di tablet/laptop, 3 kolom di desktop lebar */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
           {budgeting.map((item) => {
             const meta = CATEGORY_ICONS[item.kategori] || {
@@ -307,7 +382,6 @@ export default function DashboardPage({
                   </div>
                 </div>
 
-                {/* Accessible Progress Bar */}
                 <div className="mt-3.5">
                   <div
                     role="progressbar"

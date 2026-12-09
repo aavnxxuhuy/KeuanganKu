@@ -326,6 +326,8 @@ export default function App() {
                 <DashboardPage
                   data={data}
                   bulan={bulan}
+                  tahun={tahun}
+                  onRefresh={loadData}
                   onNavigateInput={handleOpenInput}
                   onNavigateRincian={() => setActiveTab("rincian")}
                 />
