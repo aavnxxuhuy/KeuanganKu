@@ -25,6 +25,13 @@ const KATEGORI_PENGELUARAN: KategoriPengeluaran[] = [
   "Transportasi",
   "Hutang",
   "Hiburan",
+  "Tagihan Bulanan",
+  "Laundry",
+  "Kebutuhan Pribadi",
+  "Pendidikan",
+  "Dana Darurat",
+  "Sosial & Hadiah",
+  "Kesehatan",
 ];
 
 const KATEGORI_PEMASUKAN: KategoriPemasukan[] = [

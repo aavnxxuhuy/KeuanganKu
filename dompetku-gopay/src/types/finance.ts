@@ -7,7 +7,14 @@ export type KategoriPengeluaran =
   | "Kost"
   | "Transportasi"
   | "Hutang"
-  | "Hiburan";
+  | "Hiburan"
+  | "Tagihan Bulanan"
+  | "Laundry"
+  | "Kebutuhan Pribadi"
+  | "Pendidikan"
+  | "Dana Darurat"
+  | "Sosial & Hadiah"
+  | "Kesehatan";
 
 export type KategoriPemasukan = "Beasiswa" | "Gaji" | "Perdiem";
 

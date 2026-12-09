@@ -16,6 +16,13 @@ import {
   ChevronRight,
   BarChart3,
   type LucideIcon,
+  Receipt,
+  Shirt,
+  ShoppingBag,
+  GraduationCap,
+  ShieldAlert,
+  Gift,
+  HeartPulse,
 } from "lucide-react";
 import type { FinanceApiResponse, TipeTransaksi } from "../types/finance";
 import { formatRupiah } from "../api/sheetsApi";
@@ -33,6 +40,9 @@ interface CategoryStyle {
   text: string;
 }
 
+// Tambahkan ke import lucide-react:
+// Receipt, Shirt, ShoppingBag, GraduationCap, ShieldAlert, Gift, HeartPulse
+
 const CATEGORY_ICONS: Record<string, CategoryStyle> = {
   Makanan: { icon: Utensils, bg: "bg-[#1E497C]/50", text: "text-[#A1C7EB]" },
   Jajanan: { icon: Coffee, bg: "bg-[#5785B8]/30", text: "text-[#A1C7EB]" },
@@ -41,6 +51,13 @@ const CATEGORY_ICONS: Record<string, CategoryStyle> = {
   Transportasi: { icon: Car, bg: "bg-[#5785B8]/30", text: "text-[#A1C7EB]" },
   Hutang: { icon: CreditCard, bg: "bg-rose-500/20", text: "text-rose-300" },
   Hiburan: { icon: Gamepad2, bg: "bg-indigo-500/25", text: "text-[#A1C7EB]" },
+  "Tagihan Bulanan": { icon: Receipt, bg: "bg-amber-500/20", text: "text-amber-300" },
+  Laundry: { icon: Shirt, bg: "bg-cyan-500/20", text: "text-cyan-300" },
+  "Kebutuhan Pribadi": { icon: ShoppingBag, bg: "bg-[#5785B8]/30", text: "text-[#A1C7EB]" },
+  Pendidikan: { icon: GraduationCap, bg: "bg-indigo-500/25", text: "text-indigo-300" },
+  "Dana Darurat": { icon: ShieldAlert, bg: "bg-emerald-500/20", text: "text-emerald-300" },
+  "Sosial & Hadiah": { icon: Gift, bg: "bg-pink-500/20", text: "text-pink-300" },
+  Kesehatan: { icon: HeartPulse, bg: "bg-rose-500/20", text: "text-rose-300" },
 };
 
 export default function DashboardPage({
